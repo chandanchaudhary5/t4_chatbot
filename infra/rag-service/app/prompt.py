@@ -24,4 +24,7 @@ def build_user_prompt(question: str, chunks: list[dict]) -> str:
 
 
 def is_fallback(answer: str) -> bool:
-    return FALLBACK_SENTINEL in (answer or "")
+    # Lenient match: small LLMs frequently emit minor format drift like
+    # `<<<SUPPORT_FALLBACK >>>` (extra space) or `<< SUPPORT_FALLBACK >>`.
+    # Catch any answer whose stripped uppercase form contains the core token.
+    return "SUPPORT_FALLBACK" in (answer or "").upper()

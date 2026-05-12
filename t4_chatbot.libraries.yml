@@ -1,5 +1,5 @@
 widget:
-  version: 0.1.2
+  version: 0.1.3
   js:
     js/dist/chat-widget.js: { minified: true }
   css:

@@ -12,7 +12,14 @@ class Settings(BaseSettings):
     chunk_size: int = 800
     chunk_overlap: int = 100
     retrieval_top_k: int = 5
-    similarity_threshold: float = 0.55
+    similarity_threshold: float = 0.45
+    # "retrieval" (default): skip the LLM, return top sources with a static
+    # header. Sub-second responses, no hallucination, no sentinel-parsing
+    # brittleness. "llm": full English-sentence synthesis via the LLM (slow
+    # on CPU; see chat_timeout).
+    rag_mode: str = "retrieval"
+    retrieval_header_en: str = "Here are some job postings that might match:"
+    retrieval_header_fr: str = "Voici quelques offres qui pourraient correspondre :"
     support_fallback_message_en: str = "Please contact support@gov.nu.ca"
     support_fallback_message_fr: str = "Veuillez contacter support@gov.nu.ca"
     max_attachment_mb: int = 10

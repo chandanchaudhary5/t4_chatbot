@@ -11,7 +11,7 @@ export default function ChatWidget({ endpoint, csrfToken, lang = 'en' }) {
     if (listRef.current) {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, busy]);
 
   const t = (en, fr) => (lang === 'fr' ? fr : en);
 
@@ -63,6 +63,15 @@ export default function ChatWidget({ endpoint, csrfToken, lang = 'en' }) {
             )}
           </div>
         ))}
+        {busy && (
+          <div className="t4cb__msg t4cb__msg--bot" aria-live="polite">
+            <div className="t4cb__bubble t4cb__bubble--typing">
+              <span className="t4cb__dot"></span>
+              <span className="t4cb__dot"></span>
+              <span className="t4cb__dot"></span>
+            </div>
+          </div>
+        )}
       </div>
       <form className="t4cb__form" onSubmit={handleSubmit}>
         <input
