@@ -1,0 +1,9 @@
+name: T4 Chatbot (RAG POC)
+type: module
+description: 'Self-contained RAG chatbot for job_position content, backed by a local FastAPI sidecar talking to Ollama + Chroma.'
+package: Custom
+core_version_requirement: ^10
+dependencies:
+  - drupal:node
+  - drupal:file
+  - drupal:language

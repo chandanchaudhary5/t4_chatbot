@@ -1,0 +1,55 @@
+<?php
+
+/**
+ * @file
+ * T4 Chatbot — RAG POC for job_position content.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_entity_insert().
+ */
+function t4_chatbot_entity_insert(EntityInterface $entity): void {
+  _t4_chatbot_enqueue_for_node($entity, 'upsert');
+}
+
+/**
+ * Implements hook_entity_update().
+ */
+function t4_chatbot_entity_update(EntityInterface $entity): void {
+  _t4_chatbot_enqueue_for_node($entity, 'upsert');
+}
+
+/**
+ * Implements hook_entity_delete().
+ */
+function t4_chatbot_entity_delete(EntityInterface $entity): void {
+  _t4_chatbot_enqueue_for_node($entity, 'delete');
+}
+
+/**
+ * Implements hook_entity_translation_delete().
+ */
+function t4_chatbot_entity_translation_delete(EntityInterface $translation): void {
+  _t4_chatbot_enqueue_for_node($translation, 'delete');
+}
+
+function _t4_chatbot_enqueue_for_node(EntityInterface $entity, string $op): void {
+  if (!$entity instanceof NodeInterface || $entity->bundle() !== 'job_position') {
+    return;
+  }
+  $queue = \Drupal::queue('t4_chatbot_ingest');
+  // Enqueue one item per translation so each (nid, lang) tuple is processed
+  // independently — matches the sidecar's per-translation upsert semantics.
+  foreach ($entity->getTranslationLanguages() as $language) {
+    $queue->createItem([
+      'op'      => $op,
+      'node_id' => (int) $entity->id(),
+      'lang'    => $language->getId(),
+    ]);
+  }
+}

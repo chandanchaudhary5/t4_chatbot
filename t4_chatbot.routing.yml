@@ -1,0 +1,10 @@
+t4_chatbot.chat:
+  path: '/api/t4cb/chat'
+  defaults:
+    _controller: '\Drupal\t4_chatbot\Controller\ChatController::chat'
+  methods: [POST]
+  requirements:
+    _permission: 'use t4 chatbot'
+    _format: 'json'
+  options:
+    no_cache: TRUE

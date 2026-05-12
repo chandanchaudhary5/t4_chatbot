@@ -1,0 +1,3 @@
+use t4 chatbot:
+  title: 'Use T4 chatbot'
+  description: 'Allows the user to send messages to the t4_chatbot endpoint.'
