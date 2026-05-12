@@ -1,0 +1,7 @@
+widget:
+  version: 0.1.2
+  js:
+    js/dist/chat-widget.js: { minified: true }
+  css:
+    theme:
+      js/dist/chat-widget.css: {}

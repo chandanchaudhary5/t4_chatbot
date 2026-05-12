@@ -1,0 +1,50 @@
+services:
+  ollama:
+    image: ollama/ollama:0.3.12
+    container_name: t4cb-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+      - ./ollama-init.sh:/usr/local/bin/ollama-init.sh:ro
+    environment:
+      - LLM_MODEL=${LLM_MODEL:-llama3.2:3b}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-bge-m3}
+    entrypoint: ["/bin/sh", "/usr/local/bin/ollama-init.sh"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  chroma:
+    image: chromadb/chroma:0.5.5
+    container_name: t4cb-chroma
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma-data:/chroma/chroma
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/api/v1/heartbeat >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  rag-service:
+    build:
+      context: ./rag-service
+    container_name: t4cb-rag-service
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    depends_on:
+      ollama:
+        condition: service_healthy
+      chroma:
+        condition: service_healthy
+
+volumes:
+  ollama-data:
+  chroma-data:
